@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: linear-gradient(165deg, #090d16 0%, #140814 48%, #260711 100%);
+    background-attachment: fixed;
+    color: #fdf6ec;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+}
+
+@layer utilities {
+  .tarjeta-cristal {
+    @apply bg-white/[0.04] backdrop-blur-md border border-[#e6c27a]/25 shadow-[0_0_30px_rgba(230,194,122,0.08)];
+  }
+
+  .brillo-oro-texto {
+    background: linear-gradient(135deg, #f7df9c 0%, #e6c27a 45%, #fff5db 70%, #e6c27a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 24px rgba(230, 194, 122, 0.18);
+  }
+
+  .scrollbar-oculta::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-oculta {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
