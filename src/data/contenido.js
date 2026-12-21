@@ -1,9 +1,27 @@
 // ✏️ Todos los textos definitivos de L & P viven aquí.
+const BASE_URL = import.meta.env.BASE_URL
+
 const C = {
   nombre: 'Laura',
   monograma: 'L & P',
   anio: 2026, // Año de diciembre (el 1 de enero será anio + 1)
-  musica: '/musica.mp3', // Coloca tu archivo de audio en /public/musica.mp3
+  pistasPorDia: {
+    '12-22': `${BASE_URL}audio/12-22.mp3`,
+    '12-23': `${BASE_URL}audio/12-23.mp3`,
+    '12-24': `${BASE_URL}audio/12-24.mp3`,
+    '12-25': `${BASE_URL}audio/12-25.mp3`,
+    '12-26': `${BASE_URL}audio/12-26.mp3`,
+    '12-27': `${BASE_URL}audio/12-27.mp3`,
+    '12-28': `${BASE_URL}audio/12-28.mp3`,
+    '12-29': `${BASE_URL}audio/12-29.mp3`,
+    '12-30': `${BASE_URL}audio/12-30.mp3`,
+    '12-31': `${BASE_URL}audio/12-31.mp3`,
+    '01-01': `${BASE_URL}audio/01-01.mp3`,
+  },
+  fallbacksPorDia: {
+    '12-28': `${BASE_URL}musica.mp3`,
+  },
+  avisoMusica: 'Toca para activar la música',
 
   pantallaBloqueada: {
     dedicatoria: 'Para mi amor, Laura',

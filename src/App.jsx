@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import confetti from 'canvas-confetti'
-import { Pause, Play, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import C from './data/contenido'
-import { esModoPrueba, obtenerFechaActual } from './utils/fechas'
+import {
+  esModoPrueba,
+  obtenerDiasDesbloqueados,
+  obtenerFechaActual,
+} from './utils/fechas'
 import {
   guardarVelasApagadas,
   marcarCartaCumpleLeida,
@@ -20,6 +24,7 @@ import BarraModoPrueba from './components/BarraModoPrueba'
 import CartaCumpleanos from './components/CartaCumpleanos'
 import PantallaBloqueadaEscritorio from './components/PantallaBloqueadaEscritorio'
 import PastelCumpleanos, { TOTAL_VELAS } from './components/PastelCumpleanos'
+import ReproductorMusica from './components/ReproductorMusica'
 import SeccionSorpresasDiarias from './components/SeccionSorpresasDiarias'
 import SobreInicial from './components/SobreInicial'
 import TarjetaMisteriosa from './components/TarjetaMisteriosa'
@@ -45,14 +50,14 @@ export default function App() {
   const [velasApagadas, setVelasApagadas] = useState(() => obtenerVelasApagadas())
   const [cartaLeida, setCartaLeida] = useState(() => obtenerCartaCumpleLeida())
   const [diasLeidos, setDiasLeidos] = useState(() => obtenerDiasLeidos())
-  const [musicaActiva, setMusicaActiva] = useState(false)
+  const [diaModalAbierto, setDiaModalAbierto] = useState(null)
 
   // Reloj en vivo y simulador secreto (?modo=prueba)
   const modoPruebaActivo = esModoPrueba()
   const [indiceSimulado, setIndiceSimulado] = useState(() => (modoPruebaActivo ? 0 : null))
   const [ahoraReal, setAhoraReal] = useState(() => new Date())
 
-  const audioRef = useRef(null)
+  const reproductorRef = useRef(null)
   const timeoutAperturaRef = useRef(null)
 
   useEffect(() => {
@@ -69,46 +74,12 @@ export default function App() {
   useEffect(() => {
     return () => {
       if (timeoutAperturaRef.current) clearTimeout(timeoutAperturaRef.current)
-      if (audioRef.current) {
-        audioRef.current.pause()
-        audioRef.current = null
-      }
     }
   }, [])
 
-  const iniciarMusicaDesdeGesto = () => {
-    try {
-      if (!audioRef.current) {
-        const audio = new Audio(C.musica)
-        audio.loop = true
-        audio.preload = 'auto'
-        audioRef.current = audio
-      }
-      const promesa = audioRef.current.play()
-      if (promesa && typeof promesa.then === 'function') {
-        promesa
-          .then(() => setMusicaActiva(true))
-          .catch(() => setMusicaActiva(false))
-      } else {
-        setMusicaActiva(true)
-      }
-    } catch {
-      setMusicaActiva(false)
-    }
-  }
-
-  const alternarMusica = () => {
-    if (!audioRef.current || audioRef.current.paused) {
-      iniciarMusicaDesdeGesto()
-      return
-    }
-    audioRef.current.pause()
-    setMusicaActiva(false)
-  }
-
   const manejarAbrirSobre = () => {
     // Dispara audio.play() directamente dentro del onClick (compatible con iOS/Android)
-    iniciarMusicaDesdeGesto()
+    reproductorRef.current?.iniciarDesdeGesto()
     lanzarConfetiDorado(130)
 
     timeoutAperturaRef.current = setTimeout(() => {
@@ -140,16 +111,13 @@ export default function App() {
 
   const manejarReiniciarPrueba = () => {
     if (timeoutAperturaRef.current) clearTimeout(timeoutAperturaRef.current)
-    if (audioRef.current) {
-      audioRef.current.pause()
-      audioRef.current.currentTime = 0
-      setMusicaActiva(false)
-    }
+    reproductorRef.current?.reiniciarAudio()
     reiniciarProgreso()
     setSobreAbierto(false)
     setVelasApagadas([])
     setCartaLeida(false)
     setDiasLeidos([])
+    setDiaModalAbierto(null)
     setIndiceSimulado(0)
   }
 
@@ -159,6 +127,13 @@ export default function App() {
 
   const fechaActual = obtenerFechaActual(indiceSimulado, ahoraReal)
   const cartaCumpleDesbloqueada = velasApagadas.length >= TOTAL_VELAS
+  const diasDesbloqueados = obtenerDiasDesbloqueados(fechaActual)
+  const ultimoDiaDesbloqueado =
+    diasDesbloqueados.length > 0
+      ? diasDesbloqueados[diasDesbloqueados.length - 1].index
+      : 0
+  const indiceDiaActivo =
+    diaModalAbierto !== null ? diaModalAbierto : ultimoDiaDesbloqueado
 
   return (
     <div className="relative min-h-[100dvh] w-full max-w-[430px] mx-auto overflow-x-hidden">
@@ -172,26 +147,13 @@ export default function App() {
         />
       )}
 
-      {/* Botón flotante minimalista para pausar/reanudar la música */}
-      {sobreAbierto && (
-        <motion.button
-          type="button"
-          onClick={alternarMusica}
-          initial={{ opacity: 0, scale: 0.85 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.4 }}
-          aria-label={musicaActiva ? 'Pausar música' : 'Reproducir música'}
-          className={`fixed right-4 z-50 w-10 h-10 rounded-full bg-medianoche/65 backdrop-blur-md border border-champan/40 flex items-center justify-center text-champanClaro shadow-[0_4px_20px_rgba(0,0,0,0.45)] active:scale-95 transition ${
-            modoPruebaActivo ? 'top-[86px]' : 'top-4'
-          }`}
-        >
-          {musicaActiva ? (
-            <Pause className="w-4 h-4" strokeWidth={1.7} />
-          ) : (
-            <Play className="w-4 h-4 translate-x-[1px]" strokeWidth={1.7} />
-          )}
-        </motion.button>
-      )}
+      {/* Botón único de Play/Pause en esquina inferior derecha + aviso temporal */}
+      <ReproductorMusica
+        ref={reproductorRef}
+        indiceDiaActivo={indiceDiaActivo}
+        fechaActual={fechaActual}
+        sobreAbierto={sobreAbierto}
+      />
 
       <AnimatePresence mode="wait">
         {!sobreAbierto ? (
@@ -202,7 +164,7 @@ export default function App() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 px-5 pt-10 pb-14 space-y-7"
+            className="relative z-10 px-5 pt-10 pb-20 space-y-7"
           >
             {/* 1. Encabezado romántico de feliz cumpleaños */}
             <header className="text-center pt-2">
@@ -256,11 +218,12 @@ export default function App() {
               )}
             </AnimatePresence>
 
-            {/* 4. Espacio preparado para futuras fases (23 Dic - 1 Ene) + Tarjeta misteriosa */}
+            {/* 4. Sobres diarios desbloqueados + tarjeta misteriosa */}
             <SeccionSorpresasDiarias
               fechaActual={fechaActual}
               diasLeidos={diasLeidos}
               onMarcarLeido={manejarMarcarDiaLeido}
+              onCambioDiaAbierto={setDiaModalAbierto}
             />
 
             <TarjetaMisteriosa fechaActual={fechaActual} />

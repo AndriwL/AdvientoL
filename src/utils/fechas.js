@@ -10,11 +10,13 @@ export const DIAS_EXPERIENCIA = Array.from({ length: 11 }, (_, index) => {
     ? new Date(C.anio + 1, 0, 1, 0, 0, 0, 0)
     : new Date(C.anio, 11, 22 + index, 0, 0, 0, 0)
 
+  const clave = esEnero ? '01-01' : `12-${22 + index}`
   const etiquetaCorta = esEnero ? '1 Ene' : `${22 + index} Dic`
   const etiquetaLarga = esEnero ? '1 de enero' : `${22 + index} de diciembre`
 
   return {
     index,
+    clave,
     fecha,
     etiquetaCorta,
     etiquetaLarga,

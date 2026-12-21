@@ -11,6 +11,9 @@ const ESTADO_INICIAL = {
   motivo26Actual: null,
   latidos27Revelados: 1,
   promesas29Volteadas: [],
+  audioPreferencias: {
+    pausadoManual: false,
+  },
 }
 
 function leerTodo() {
@@ -130,6 +133,18 @@ export function obtenerPromesas29Volteadas() {
 
 export function guardarPromesas29Volteadas(indices) {
   return guardarCampo('promesas29Volteadas', indices)
+}
+
+export function obtenerPreferenciasAudio() {
+  const prefs = leerTodo().audioPreferencias
+  return {
+    pausadoManual: Boolean(prefs?.pausadoManual),
+  }
+}
+
+export function guardarPreferenciasAudio(parcial) {
+  const actual = obtenerPreferenciasAudio()
+  return guardarCampo('audioPreferencias', { ...actual, ...parcial })
 }
 
 export function reiniciarProgreso() {

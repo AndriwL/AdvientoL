@@ -117,6 +117,7 @@ export default function SeccionSorpresasDiarias({
   fechaActual,
   diasLeidos = [],
   onMarcarLeido,
+  onCambioDiaAbierto,
 }) {
   const [diaAbierto, setDiaAbierto] = useState(null)
 
@@ -130,6 +131,10 @@ export default function SeccionSorpresasDiarias({
       document.body.style.overflow = prevOverflow
     }
   }, [diaAbierto])
+
+  useEffect(() => {
+    onCambioDiaAbierto?.(diaAbierto ? diaAbierto.index : null)
+  }, [diaAbierto, onCambioDiaAbierto])
 
   useEffect(() => {
     if (!diaAbierto) return
